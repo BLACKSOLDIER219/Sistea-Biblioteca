@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Préstamos{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">CIRCULACIÓN</p><h1>Préstamos</h1><p>Registra entregas y procesa devoluciones de ejemplares.</p></div>
+</section>
+<section class="card form-card">
+    <div class="card-heading"><div><h2>Nuevo préstamo</h2><p>Solo se muestran libros con ejemplares disponibles.</p></div></div>
+    <form id="formPrestamo" class="form-grid">
+        <label class="field" for="libro"><span>Libro disponible</span><select id="libro" required><option value="">Cargando libros…</option></select></label>
+        <label class="field" for="estudiante"><span>Nombre del estudiante</span><input id="estudiante" type="text" maxlength="100" required placeholder="Nombre y apellido"></label>
+        <div class="form-actions field-wide"><button class="button button-primary" type="submit">Registrar préstamo</button></div>
+    </form>
+    <p id="mensaje" class="notice" role="status" aria-live="polite"></p>
+</section>
+<section class="card loans-card">
+    <div class="card-heading"><div><h2>Préstamos pendientes</h2><p>Al registrar una devolución, el stock se actualiza automáticamente.</p></div><button class="button button-secondary" id="actualizarPrestamos" type="button">Actualizar</button></div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>ID</th><th>Libro</th><th>Estudiante</th><th>Fecha</th><th>Acción</th></tr></thead>
+            <tbody id="tablaPrestamos"><tr><td colspan="5" class="empty-state">Cargando préstamos…</td></tr></tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

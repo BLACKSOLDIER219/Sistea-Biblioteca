@@ -1,0 +1,90 @@
+
+{% extends "base.html" %}
+
+{% block title %}Lista de préstamos | Biblioteca{% endblock %}
+
+{% block content %}
+
+<section class="loans-page">
+
+    <div class="page-heading">
+        <div>
+            <h1>Gestión de préstamos</h1>
+            <p>Consulta y administra los préstamos registrados en la biblioteca.</p>
+        </div>
+
+        <a href="{{ url_for('pagina_libros') }}" class="btn-primary">
+            Ver libros
+        </a>
+    </div>
+
+    <div class="content-card">
+
+        <div class="card-heading">
+            <h2>Préstamos registrados</h2>
+            <span class="total-badge">
+                Total: {{ prestamos|length }}
+            </span>
+        </div>
+
+        {% if prestamos %}
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Libro</th>
+                        <th>Estudiante</th>
+                        <th>Fecha de préstamo</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for prestamo in prestamos %}
+                    <tr>
+                        <td>{{ prestamo.id }}</td>
+
+                        <td>
+                            {{ prestamo.titulo if prestamo.titulo is defined else prestamo.libro_id }}
+                        </td>
+
+                        <td>{{ prestamo.estudiante }}</td>
+
+                        <td>
+                            {{ prestamo.fecha_prestamo if prestamo.fecha_prestamo is defined else 'No disponible' }}
+                        </td>
+
+                        <td>
+                            {% if prestamo.estado is defined and prestamo.estado %}
+                                <span class="status-badge">{{ prestamo.estado }}</span>
+                            {% elif prestamo.fecha_devolucion is defined and prestamo.fecha_devolucion %}
+                                <span class="status-badge returned">Devuelto</span>
+                            {% else %}
+                                <span class="status-badge active">Prestado</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+            <h3>No hay préstamos registrados</h3>
+            <p>Cuando registres un préstamo, aparecerá aquí.</p>
+            <a href="{{ url_for('pagina_libros') }}" class="btn-primary">
+                Ir a libros
+            </a>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

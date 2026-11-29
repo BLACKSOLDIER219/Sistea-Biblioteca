@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Catálogo{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">COLECCIÓN</p>
+        <h1>Catálogo de libros</h1>
+        <p>Consulta existencias y administra los títulos de la biblioteca.</p>
+    </div>
+    <a class="button button-primary" href="{{ url_for('registro_de_libros') }}">＋ Registrar libro</a>
+</section>
+<section class="stats-grid" aria-label="Resumen del catálogo">
+    <article class="stat-card"><span>Títulos registrados</span><strong id="totalLibros">—</strong></article>
+    <article class="stat-card"><span>Ejemplares</span><strong id="totalEjemplares">—</strong></article>
+    <article class="stat-card"><span>Títulos disponibles</span><strong id="librosDisponibles">—</strong></article>
+</section>
+<section class="card">
+    <div class="card-heading">
+        <div><h2>Todos los libros</h2><p>La búsqueda filtra por título o autor.</p></div>
+        <label class="search-field" for="filtroLibros"><span class="sr-only">Filtrar catálogo</span><input id="filtroLibros" type="search" placeholder="Filtrar catálogo…" autocomplete="off"></label>
+    </div>
+    <p id="mensajeCatalogo" class="notice" role="status" aria-live="polite"></p>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>ID</th><th>Título</th><th>Autor</th><th>Stock</th><th>Acciones</th></tr></thead>
+            <tbody id="tablaLibros"><tr><td colspan="5" class="empty-state">Cargando catálogo…</td></tr></tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

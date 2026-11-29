@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#102b3f">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>{% block title %}Biblioteca{% endblock %} · Biblioteca</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='biblioteca.css') }}">
+    <script src="{{ url_for('static', filename='biblioteca.js') }}" defer></script>
+</head>
+<body class="library-page">
+    <header class="site-header">
+        <a class="brand" href="{{ url_for('lista_de_libros') }}">
+            <span class="brand-mark" aria-hidden="true">B</span>
+            <span><strong>Biblioteca</strong><small>Gestión de colección</small></span>
+        </a>
+        <nav class="site-nav" aria-label="Navegación principal">
+            <a href="{{ url_for('lista_de_libros') }}" {% if request.endpoint == 'lista_de_libros' %}aria-current="page"{% endif %}>Catálogo</a>
+            <a href="{{ url_for('registro_de_libros') }}" {% if request.endpoint == 'registro_de_libros' %}aria-current="page"{% endif %}>Registrar</a>
+            <a href="{{ url_for('buscar_libro') }}" {% if request.endpoint == 'buscar_libro' %}aria-current="page"{% endif %}>Buscar</a>
+            <a href="{{ url_for('listado_de_prestamos') }}" {% if request.endpoint == 'listado_de_prestamos' %}aria-current="page"{% endif %}>Préstamos</a>
+            <a class="nav-api" href="{{ url_for('inicio') }}">API</a>
+            <form class="nav-logout" method="post" action="{{ url_for('salir') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit">Cerrar sesión</button>
+            </form>
+        </nav>
+    </header>
+    <main class="page-container">
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">Sistema de biblioteca · Flask y MySQL</footer>
+</body>
+</html>

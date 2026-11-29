@@ -1,0 +1,613 @@
+
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#102b3f">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>Biblioteca API</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='biblioteca.css') }}">
+
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #202b35;
+            --muted: #63717c;
+            --line: #d8e0e5;
+            --paper: #fff;
+            --wash: #f3f6f8;
+            --blue: #176b87;
+            --blue-dark: #10556d;
+            --green: #237653;
+            --red: #a83c36;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--wash);
+            color: var(--ink);
+            font: 15px/1.5 "Segoe UI", Arial, sans-serif;
+        }
+
+        header {
+            background: #193947;
+            color: white;
+            padding: 25px max(24px, calc((100vw - 1160px)/2));
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 650;
+        }
+
+        header p {
+            margin: 5px 0 0;
+            color: #d3e1e6;
+        }
+
+        main {
+            max-width: 1160px;
+            margin: 24px auto;
+            padding: 0 20px 36px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.6fr) minmax(270px, .8fr);
+            gap: 18px;
+        }
+
+        .card {
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            box-shadow: 0 2px 7px #1737450a;
+        }
+
+        .section, .routes {
+            padding: 19px;
+        }
+
+        h2 {
+            font-size: 17px;
+            margin: 0 0 16px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: 13px;
+            margin: 13px 0 6px;
+        }
+
+        .request-line {
+            display: grid;
+            grid-template-columns: 125px 1fr auto;
+            gap: 8px;
+            align-items: end;
+        }
+
+        select, input, textarea {
+            width: 100%;
+            border: 1px solid #bcc9d1;
+            border-radius: 5px;
+            background: white;
+            color: var(--ink);
+            font: 14px "Segoe UI", Arial, sans-serif;
+            padding: 10px 11px;
+        }
+
+        select, input {
+            height: 41px;
+        }
+
+        input, textarea {
+            font-family: Consolas, "Courier New", monospace;
+        }
+
+        textarea {
+            min-height: 145px;
+            resize: vertical;
+            line-height: 1.45;
+        }
+
+        button {
+            border: 0;
+            border-radius: 5px;
+            cursor: pointer;
+            font: 600 14px "Segoe UI", Arial, sans-serif;
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .send {
+            background: var(--blue);
+            color: white;
+            height: 41px;
+            padding: 0 18px;
+        }
+
+        .send:hover {
+            background: var(--blue-dark);
+        }
+
+        .clear {
+            background: #e8eef1;
+            color: var(--ink);
+            padding: 8px 12px;
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 12px;
+            margin: 6px 0 0;
+        }
+
+        .response-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border-top: 1px solid var(--line);
+            margin-top: 17px;
+            padding-top: 15px;
+        }
+
+        .response-head h2 {
+            margin: 0;
+        }
+
+        .status {
+            font: 600 12px Consolas, monospace;
+            color: var(--muted);
+        }
+
+        .status.ok {
+            color: var(--green);
+        }
+
+        .status.bad {
+            color: var(--red);
+        }
+
+        pre {
+            min-height: 70px;
+            max-height: 360px;
+            overflow: auto;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            background: #f5f7f8;
+            border: 1px solid #e1e7eb;
+            border-radius: 5px;
+            padding: 12px;
+            margin: 12px 0 0;
+            font: 13px/1.5 Consolas, monospace;
+        }
+
+        .routes h2 {
+            margin-bottom: 5px;
+        }
+
+        .routes-intro {
+            font-size: 13px;
+            color: var(--muted);
+            margin: 0 0 14px;
+        }
+
+        .route {
+            display: grid;
+            grid-template-columns: 65px 1fr;
+            gap: 9px;
+            text-align: left;
+            width: 100%;
+            padding: 10px 8px;
+            border-top: 1px solid #e8edef;
+            background: transparent;
+            color: var(--ink);
+        }
+
+        .route:hover {
+            background: #f4f8fa;
+        }
+
+        .verb {
+            font: 700 11px Consolas, monospace;
+            padding-top: 2px;
+            color: var(--blue);
+        }
+
+        .verb.post { color: #9a6413; }
+        .verb.put, .verb.patch { color: #7651a1; }
+        .verb.delete { color: var(--red); }
+
+        .route code {
+            font: 12px Consolas, monospace;
+        }
+
+        .route small {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 3px;
+        }
+
+        .foot {
+            max-width: 1160px;
+            margin: -20px auto 0;
+            padding: 0 20px 28px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        @media(max-width:760px) {
+            main {
+                grid-template-columns: 1fr;
+                margin-top: 15px;
+            }
+
+            .request-line {
+                grid-template-columns: 100px 1fr;
+            }
+
+            .request-line .send {
+                grid-column: 1 / -1;
+            }
+
+            header {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body class="api-console">
+
+<header class="site-header">
+    <div>
+        <h1>Biblioteca API</h1>
+        <p>Prueba las solicitudes del catálogo desde el navegador.</p>
+    </div>
+    <nav class="site-nav" aria-label="Navegación principal">
+        <a href="{{ url_for('lista_de_libros') }}">Catálogo</a>
+        <a href="{{ url_for('registro_de_libros') }}">Registrar libro</a>
+        <a href="{{ url_for('buscar_libro') }}">Buscar</a>
+        <a href="{{ url_for('listado_de_prestamos') }}">Préstamos</a>
+        <form class="nav-logout" method="post" action="{{ url_for('salir') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit">Cerrar sesión</button>
+        </form>
+    </nav>
+</header>
+
+<main>
+
+    <section class="card section">
+
+        <h2>Solicitud</h2>
+
+        <div class="request-line">
+
+            <div>
+                <label for="method">Método</label>
+
+                <select id="method">
+                    <option>GET</option>
+                    <option>POST</option>
+                    <option>PUT</option>
+                    <option>PATCH</option>
+                    <option>DELETE</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="path">Ruta</label>
+
+                <input
+                    id="path"
+                    value="/api/libros"
+                    spellcheck="false"
+                    autocomplete="off"
+                >
+            </div>
+
+            <button class="send" id="send" type="button">
+                Enviar
+            </button>
+
+        </div>
+
+        <label for="body">Cuerpo JSON</label>
+
+        <textarea
+            id="body"
+            spellcheck="false"
+            placeholder='{"titulo":"Nuevo libro","autor":"Autor","stock":1}'
+        ></textarea>
+
+        <p class="hint">
+            GET no necesita cuerpo. PUT reemplaza todos los campos.
+            PATCH modifica solamente los campos enviados.
+        </p>
+
+        <div class="response-head">
+
+            <h2>Respuesta</h2>
+
+            <button class="clear" id="clear" type="button">
+                Limpiar
+            </button>
+
+        </div>
+
+        <div class="response-head">
+            <span id="status" class="status">
+                Esperando solicitud
+            </span>
+        </div>
+
+        <pre id="response">Pulsa Enviar para consultar los libros.</pre>
+
+    </section>
+
+    <aside class="card routes">
+
+        <h2>Rutas disponibles</h2>
+
+        <p class="routes-intro">
+            Selecciona una ruta para preparar la solicitud.
+        </p>
+
+        <button class="route"
+            data-method="GET"
+            data-path="/api"
+            data-body="">
+            <span class="verb">GET</span>
+            <span><code>/api</code><small>Información de la API</small></span>
+        </button>
+
+        <button class="route"
+            data-method="GET"
+            data-path="/api/libros"
+            data-body="">
+            <span class="verb">GET</span>
+            <span><code>/api/libros</code><small>Ver todos los libros</small></span>
+        </button>
+
+        <button class="route"
+            data-method="GET"
+            data-path="/api/libros/1"
+            data-body="">
+            <span class="verb">GET</span>
+            <span><code>/api/libros/&lt;id&gt;</code><small>Ver un libro</small></span>
+        </button>
+
+        <button class="route"
+            data-method="POST"
+            data-path="/api/libros"
+            data-body='{"titulo":"Nuevo libro","autor":"Nombre del autor","stock":1}'>
+            <span class="verb post">POST</span>
+            <span><code>/api/libros</code><small>Agregar un libro</small></span>
+        </button>
+
+        <button class="route"
+            data-method="PUT"
+            data-path="/api/libros/1"
+            data-body='{"titulo":"Título actualizado","autor":"Nombre del autor","stock":4}'>
+            <span class="verb put">PUT</span>
+            <span><code>/api/libros/&lt;id&gt;</code><small>Reemplazar sus datos</small></span>
+        </button>
+
+        <button class="route"
+            data-method="PATCH"
+            data-path="/api/libros/1"
+            data-body='{"stock":4}'>
+            <span class="verb patch">PATCH</span>
+            <span><code>/api/libros/&lt;id&gt;</code><small>Actualizar algunos campos</small></span>
+        </button>
+
+        <button class="route"
+            data-method="DELETE"
+            data-path="/api/libros/1"
+            data-body="">
+            <span class="verb delete">DELETE</span>
+            <span><code>/api/libros/&lt;id&gt;</code><small>Eliminar un libro</small></span>
+        </button>
+
+        <button class="route"
+            data-method="GET"
+            data-path="/api/libros/buscar?q=python"
+            data-body="">
+            <span class="verb">GET</span>
+            <span><code>/api/libros/buscar</code><small>Buscar por título o autor</small></span>
+        </button>
+
+        <button class="route"
+            data-method="GET"
+            data-path="/api/estadisticas"
+            data-body="">
+            <span class="verb">GET</span>
+            <span><code>/api/estadisticas</code><small>Estadísticas de biblioteca</small></span>
+        </button>
+
+        <button class="route"
+            data-method="GET"
+            data-path="/api/libros/agotados"
+            data-body="">
+            <span class="verb">GET</span>
+            <span><code>/api/libros/agotados</code><small>Libros sin stock</small></span>
+        </button>
+
+        <button class="route"
+            data-method="GET"
+            data-path="/api/libros/disponibles"
+            data-body="">
+            <span class="verb">GET</span>
+            <span><code>/api/libros/disponibles</code><small>Libros con stock</small></span>
+        </button>
+
+        <button class="route"
+            data-method="GET"
+            data-path="/api/health"
+            data-body="">
+            <span class="verb">GET</span>
+            <span><code>/api/health</code><small>Estado de MySQL</small></span>
+        </button>
+
+        <button class="route"
+            data-method="GET"
+            data-path="/api/prestamos"
+            data-body="">
+            <span class="verb">GET</span>
+            <span><code>/api/prestamos</code><small>Consultar préstamos</small></span>
+        </button>
+
+        <button class="route"
+            data-method="POST"
+            data-path="/api/prestamos"
+            data-body='{"libro_id":1,"estudiante":"Nombre del estudiante"}'>
+            <span class="verb post">POST</span>
+            <span><code>/api/prestamos</code><small>Registrar un préstamo</small></span>
+        </button>
+
+        <button class="route"
+            data-method="PATCH"
+            data-path="/api/prestamos/1"
+            data-body="">
+            <span class="verb patch">PATCH</span>
+            <span><code>/api/prestamos/&lt;id&gt;</code><small>Registrar una devolución</small></span>
+        </button>
+
+    </aside>
+
+</main>
+
+<p class="foot">
+    La página envía solicitudes cuando pulsas Enviar.
+    DELETE solicita confirmación antes de eliminar. En Thunder Client agrega el encabezado X-API-Key con BIBLIOTECA_ACCESS_TOKEN.
+</p>
+
+<script>
+(() => {
+    "use strict";
+
+    const method = document.querySelector("#method");
+    const path = document.querySelector("#path");
+    const body = document.querySelector("#body");
+    const output = document.querySelector("#response");
+    const status = document.querySelector("#status");
+    const send = document.querySelector("#send");
+    const clear = document.querySelector("#clear");
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || "";
+    const methodsWithBody = new Set(["POST", "PUT", "PATCH"]);
+    const methodsThatChangeData = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+    function showStatus(message, kind = "") {
+        status.textContent = message;
+        status.className = kind ? "status " + kind : "status";
+    }
+
+    document.querySelectorAll(".route").forEach((button) => {
+        button.addEventListener("click", () => {
+            method.value = button.dataset.method || "GET";
+            path.value = button.dataset.path || "/api";
+            body.value = button.dataset.body || "";
+            path.focus();
+        });
+    });
+
+    clear.addEventListener("click", () => {
+        output.textContent = "";
+        showStatus("Respuesta limpiada");
+    });
+
+    async function sendRequest() {
+        const verb = method.value.toUpperCase();
+        const route = path.value.trim();
+        let target;
+
+        try {
+            target = new URL(route, window.location.origin);
+        } catch {
+            showStatus("La ruta no es válida", "bad");
+            return;
+        }
+
+        if (!route.startsWith("/") || route.startsWith("//") || route.includes("\\") || target.origin !== window.location.origin) {
+            showStatus("Introduce una ruta local válida", "bad");
+            return;
+        }
+
+        if (verb === "DELETE" && !window.confirm("¿Eliminar el recurso " + route + "?")) {
+            return;
+        }
+
+        const options = {
+            method: verb,
+            credentials: "same-origin",
+            headers: { "Accept": "application/json" }
+        };
+
+        if (methodsThatChangeData.has(verb)) {
+            options.headers["X-CSRF-Token"] = csrfToken;
+        }
+
+        if (methodsWithBody.has(verb) && body.value.trim()) {
+            try {
+                options.body = JSON.stringify(JSON.parse(body.value));
+                options.headers["Content-Type"] = "application/json";
+            } catch {
+                showStatus("El cuerpo JSON no es válido", "bad");
+                return;
+            }
+        }
+
+        send.disabled = true;
+        showStatus("Enviando solicitud…");
+        output.textContent = "Esperando respuesta…";
+        const started = performance.now();
+
+        try {
+            const response = await fetch(route, options);
+            const responseText = await response.text();
+            let formatted = responseText || "(Sin contenido)";
+
+            if (responseText) {
+                try {
+                    formatted = JSON.stringify(JSON.parse(responseText), null, 2);
+                } catch {
+                    // Se conserva el texto cuando Flask no devuelve JSON.
+                }
+            }
+
+            output.textContent = formatted;
+            const elapsed = Math.round(performance.now() - started);
+            showStatus(String(response.status) + " " + response.statusText + " · " + elapsed + " ms", response.ok ? "ok" : "bad");
+        } catch (error) {
+            output.textContent = error.message || "Error de conexión.";
+            showStatus("No se pudo conectar con Flask", "bad");
+        } finally {
+            send.disabled = false;
+        }
+    }
+
+    send.addEventListener("click", sendRequest);
+    path.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            sendRequest();
+        }
+    });
+
+    sendRequest();
+})();
+</script>
+</script>
+
+</body>
+</html>

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Buscar libros{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">CATÁLOGO</p><h1>Buscar libros</h1><p>Busca por título, autor o número de registro.</p></div>
+    <a class="button button-secondary" href="{{ url_for('lista_de_libros') }}">Ver catálogo</a>
+</section>
+<section class="card form-card">
+    <form id="formBuscar" class="search-form">
+        <label class="field" for="consulta"><span>Título, autor o ID</span><input id="consulta" type="search" required placeholder="Ej. Gabriel García Márquez"></label>
+        <button class="button button-primary" type="submit">Buscar</button>
+    </form>
+    <p id="mensajeBusqueda" class="notice" role="status" aria-live="polite"></p>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>ID</th><th>Título</th><th>Autor</th><th>Stock</th><th></th></tr></thead>
+            <tbody id="resultadoBusqueda"><tr><td colspan="5" class="empty-state">Escribe un título, autor o ID para comenzar.</td></tr></tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

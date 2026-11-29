@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Registrar libro{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">CATÁLOGO</p><h1>Registrar un libro</h1><p>Agrega un título y sus ejemplares disponibles.</p></div>
+    <a class="button button-secondary" href="{{ url_for('lista_de_libros') }}">Volver al catálogo</a>
+</section>
+<section class="card form-card">
+    <form id="formLibro" class="form-grid">
+        <label class="field field-wide" for="titulo"><span>Título</span><input id="titulo" name="titulo" type="text" maxlength="120" required placeholder="Ej. Cien años de soledad"></label>
+        <label class="field field-wide" for="autor"><span>Autor</span><input id="autor" name="autor" type="text" maxlength="100" required placeholder="Nombre del autor"></label>
+        <label class="field" for="stock"><span>Ejemplares iniciales</span><input id="stock" name="stock" type="number" min="0" step="1" required value="1"></label>
+        <div class="form-actions field-wide"><button class="button button-primary" type="submit">Guardar libro</button><a class="button button-secondary" href="{{ url_for('lista_de_libros') }}">Cancelar</a></div>
+    </form>
+    <p id="mensaje" class="notice" role="status" aria-live="polite"></p>
+</section>
+{% endblock %}
